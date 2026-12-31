@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="690 Bus">
+    <meta name="theme-color" content="#0b0f17">
+    <title>690: -- | LT531</title>
+    <style>
+        /* Design Tokens — Sophisticated Dark Mode Commute Palette */
+        :root {
+            --bg: #0b0f17;
+            --card: #131a27;
+            --card-elevated: #1a2334;
+            --border: #243044;
+            --border-accent: rgba(245, 158, 11, 0.35);
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.14);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --rose: #f43f5e;
+            --red: #dc2626;
+            --blue: #3b82f6;
+            --kmb: #ef4444;
+            --ctb: #eab308;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            line-height: 1.4;
+            min-height: 100vh;
+            padding: 16px 14px 40px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 2px 4px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .route-badge {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 26px;
+            font-weight: 900;
+            padding: 6px 14px;
+            border-radius: 12px;
+            letter-spacing: -0.02em;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .brand-info h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .brand-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--card-elevated);
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+        .status-pill.live { background: var(--emerald-soft); border-color: rgba(16,185,129,0.35); color: var(--emerald); }
+        .status-pill.stale { background: var(--amber-soft); border-color: var(--border-accent); color: var(--amber); }
+        .status-pill.error { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.35); color: var(--rose); }
+        .status-pill.loading { background: var(--amber-soft); border-color: var(--border-accent); color: var(--amber); }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .clock-box {
+            text-align: right;
+            font-family: var(--font-mono);
+        }
+
+        .clock-time {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .clock-sub {
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s, transform 0.1s;
+        }
+        .refresh-btn:hover { border-color: var(--amber); background: var(--card-elevated); }
+        .refresh-btn:active { transform: scale(0.95); }
+        .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .spin { animation: spin 0.9s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Hero Arrivals Card */
+        .hero-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28);
+        }
+
+        .stop-label {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stop-label strong { color: #fff; }
+
+        /* Walk Buffer Bar */
+        .walk-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--card-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .walk-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background: var(--bg);
+            color: var(--text);
+            font-weight: 800;
+            font-size: 15px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .step-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+        .walk-val {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--text);
+            min-width: 48px;
+            text-align: center;
+        }
+
+        /* Arrivals Grid */
+        .arrivals-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 420px) {
+            .arrivals-grid { grid-template-columns: 1fr; }
+        }
+
+        .eta-box {
+            background: var(--card-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+        }
+
+        .eta-box.primary {
+            border-color: var(--border-accent);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--card-elevated) 100%);
+        }
+
+        .eta-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .eta-countdown {
+            font-family: var(--font-mono);
+            font-size: 40px;
+            font-weight: 900;
+            line-height: 1.05;
+            color: #fff;
+            margin-top: 2px;
+        }
+        .eta-countdown.due { color: var(--emerald); }
+
+        .eta-unit {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 3px;
+        }
+
+        .eta-time {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Leave Badge */
+        .leave-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            margin-top: 4px;
+        }
+        .leave-badge.ok {
+            background: var(--emerald-soft);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: var(--emerald);
+        }
+        .leave-badge.now {
+            background: var(--amber-soft);
+            border-color: rgba(245, 158, 11, 0.55);
+            color: var(--amber);
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+        .leave-badge.late {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(244, 63, 94, 0.45);
+            color: var(--rose);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { opacity: 0.85; box-shadow: 0 0 10px 2px rgba(245, 158, 11, 0.3); }
+        }
+
+        .gap-pill {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--amber);
+            background: var(--amber-soft);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-top: 2px;
+        }
+
+        .eta-meta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .op-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.04em;
+        }
+        .op-kmb { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .op-ctb { background: rgba(234, 179, 8, 0.18); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.35); }
+
+        .rt-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-muted);
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+        .rt-badge.live {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* 3rd Arrival Row */
+        .third-arrival {
+            margin-top: 12px;
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .third-arrival .left { display: flex; align-items: center; gap: 8px; }
+        .third-arrival .right { font-family: var(--font-mono); font-weight: 700; display: flex; gap: 10px; }
+
+        /* Section Cards */
+        .section-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .pos-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .pos-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-dim);
+            flex-shrink: 0;
+        }
+        .pos-dot.active {
+            background: var(--emerald);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Lightweight Pure CSS/SVG Linear Route Bar */
+        .linear-route {
+            position: relative;
+            margin: 14px 0 12px;
+            padding: 22px 4px 6px;
+            overflow-x: auto;
+        }
+
+        .linear-track {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            min-width: 340px;
+            gap: 4px;
+        }
+
+        .linear-line {
+            position: absolute;
+            top: 7px;
+            left: 24px;
+            right: 24px;
+            height: 3px;
+            background: linear-gradient(90deg, #374151, var(--amber));
+            border-radius: 2px;
+            z-index: 0;
+        }
+
+        .linear-node {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .node-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 3px solid #4b5563;
+            margin-bottom: 6px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .linear-node.target .node-dot {
+            border-color: var(--amber);
+            background: var(--amber-soft);
+        }
+
+        .linear-node.bus-here .node-dot {
+            border-color: var(--red);
+            background: var(--red);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.3), 0 0 14px rgba(245, 158, 11, 0.65);
+            animation: busPulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes busPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+
+        .bus-pin {
+            position: absolute;
+            top: -21px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--red);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.5);
+            white-space: nowrap;
+        }
+
+        .node-name {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.25;
+            max-width: 82px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .linear-node.target .node-name { color: var(--amber); font-weight: 800; }
+        .linear-node.bus-here .node-name { color: #fff; }
+
+        .node-eta {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+        .linear-node.target .node-eta { color: var(--amber); }
+        .linear-node.bus-here .node-eta { color: var(--emerald); }
+
+        /* Upstream Stop List */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stop-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+        .stop-row.target {
+            border-color: var(--border-accent);
+            background: rgba(245, 158, 11, 0.06);
+        }
+        .stop-row.bus-here {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .stop-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .stop-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-dim);
+            min-width: 38px;
+        }
+
+        .stop-name {
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stop-eta {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .stop-row.target .stop-eta { color: var(--amber); }
+        .stop-row.bus-here .stop-eta { color: var(--emerald); }
+
+        /* Context Strip: Weather & Cross-Harbour Traffic */
+        .context-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .context-grid { grid-template-columns: 1fr; }
+        }
+
+        .ctx-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ctx-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .ctx-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .ctx-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: var(--card-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        .ctx-pill.ok { background: var(--emerald-soft); border-color: rgba(16,185,129,0.35); color: var(--emerald); }
+        .ctx-pill.warn { background: var(--amber-soft); border-color: var(--border-accent); color: var(--amber); }
+        .ctx-pill.alert { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.45); color: var(--rose); }
+
+        .ctx-main {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .ctx-big {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .ctx-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.38;
+        }
+
+        .ctx-link {
+            font-size: 11px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .ctx-link:hover { text-decoration: underline; }
+
+        /* Debug / API Status Drawer */
+        .debug-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .debug-toggle {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .debug-toggle:hover { color: #fff; background: var(--card-elevated); }
+
+        .debug-body {
+            display: none;
+            border-top: 1px solid var(--border);
+            padding: 12px;
+            background: #080b11;
+            max-height: 240px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .debug-body.open { display: block; }
+
+        .log-line { margin-bottom: 4px; word-break: break-all; }
+        .log-ok { color: var(--emerald); }
+        .log-err { color: var(--rose); }
+        .log-url { color: #60a5fa; }
+        .log-info { color: var(--text-muted); }
+
+        footer {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-dim);
+            padding-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="route-badge">690</div>
+                <div class="brand-info">
+                    <h1>
+                        Kai Tin Shopping Centre
+                        <span id="status-pill" class="status-pill loading">
+                            <span class="dot"></span>
+                            <span id="status-text">Connecting</span>
+                        </span>
+                    </h1>
+                    <p>Toward Central (Exchange Square) • Stop LT531</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="clock-box">
+                    <div id="hkt-clock" class="clock-time">--:--:--</div>
+                    <div class="clock-sub">Refresh in <span id="countdown">30</span>s</div>
+                </div>
+                <button id="refresh-btn" class="refresh-btn" type="button" onclick="refreshAll(true)" aria-label="Refresh ETAs">
+                    <svg id="refresh-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                        <polyline points="21 3 21 9 15 9"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Primary Arrivals Card -->
+        <section class="hero-card">
+            <div class="stop-label">
+                <span>At: <strong id="resolved-stop-label">Resolving LT531 / Kai Tin Shopping Centre...</strong></span>
+                <span id="resolved-ids" style="font-family: var(--font-mono); font-size: 11px;"></span>
+            </div>
+
+            <!-- Walk-Time Buffer Stepper -->
+            <div class="walk-bar">
+                <span>Walk from <strong>NAISHK Lam Tin</strong> (~350m downhill):</span>
+                <div class="walk-stepper">
+                    <button class="step-btn" type="button" onclick="adjustWalk(-1)" aria-label="Decrease walk time">−</button>
+                    <span id="walk-val" class="walk-val">5 min</span>
+                    <button class="step-btn" type="button" onclick="adjustWalk(1)" aria-label="Increase walk time">+</button>
+                </div>
+            </div>
+
+            <div class="arrivals-grid">
+                <!-- Bus #1 -->
+                <div class="eta-box primary">
+                    <div class="eta-title">Next Bus (#1)</div>
+                    <div id="eta-0-min" class="eta-countdown">--</div>
+                    <div id="eta-0-time" class="eta-time">--:--</div>
+                    <div id="eta-0-leave"></div>
+                    <div id="eta-0-meta" class="eta-meta"></div>
+                </div>
+
+                <!-- Bus #2 -->
+                <div class="eta-box">
+                    <div class="eta-title">Bus After (#2)</div>
+                    <div id="eta-1-min" class="eta-countdown">--</div>
+                    <div id="eta-1-time" class="eta-time">--:--</div>
+                    <div id="eta-1-leave"></div>
+                    <div id="eta-1-gap"></div>
+                    <div id="eta-1-meta" class="eta-meta"></div>
+                </div>
+            </div>
+
+            <!-- Bus #3 (Subtle) -->
+            <div id="third-arrival" class="third-arrival" style="display: none;">
+                <div class="left">
+                    <span>3rd Arrival</span>
+                    <span id="eta-2-meta" class="eta-meta" style="margin-top:0;"></span>
+                </div>
+                <div class="right">
+                    <span id="eta-2-time">--:--</span>
+                    <span id="eta-2-min" style="color: var(--amber);">--</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upstream Approach Tracker -->
+        <section class="section-card">
+            <div class="section-header">
+                <h2>Upstream Approach Tracker (4–5 Stops Before LT531)</h2>
+            </div>
+            <div class="pos-banner">
+                <div id="pos-dot" class="pos-dot"></div>
+                <div id="pos-text">Checking preceding stops for approaching 690...</div>
+            </div>
+            <!-- Lightweight Pure CSS/SVG Linear Route Bar -->
+            <div id="linear-route" class="linear-route"></div>
+            <div id="timeline" class="timeline">
+                <div style="text-align: center; padding: 14px; color: var(--text-dim); font-size: 12px;">
+                    Loading Route 690 stop sequence...
+                </div>
+            </div>
+        </section>
+
+        <!-- Live HK Weather & Eastern Harbour Crossing Traffic -->
+        <section class="context-grid">
+            <div class="ctx-card">
+                <div class="ctx-head">
+                    <span class="ctx-title">HK Weather &amp; Kwun Tong Rain</span>
+                    <span id="wx-pill" class="ctx-pill">Loading</span>
+                </div>
+                <div class="ctx-main">
+                    <span id="wx-temp" class="ctx-big">--°C</span>
+                    <span id="wx-rain" class="ctx-sub">Checking Kwun Tong rainfall...</span>
+                </div>
+                <div id="wx-warnings" class="ctx-sub" style="display:none;"></div>
+                <div id="wx-forecast" class="ctx-sub">Fetching HKO local forecast...</div>
+            </div>
+
+            <div class="ctx-card">
+                <div class="ctx-head">
+                    <span class="ctx-title">Eastern Tunnel (Southbound)</span>
+                    <span id="ehc-pill" class="ctx-pill">Loading</span>
+                </div>
+                <div id="ehc-main" class="ctx-sub">Checking TD Special Traffic News &amp; Journey Time...</div>
+                <div id="ehc-jt" class="ctx-sub" style="display:none;"></div>
+                <a class="ctx-link" href="https://www.hkemobility.gov.hk/en/traffic-information/live/jt" target="_blank" rel="noopener noreferrer">Open HK eMobility Live Journey Time ↗</a>
+            </div>
+        </section>
+
+        <!-- Collapsible API Status / Raw Log Drawer -->
+        <section class="debug-card">
+            <button id="debug-toggle" class="debug-toggle" type="button" onclick="toggleDebug()">
+                <span>API Status / Raw Log</span>
+                <span id="debug-chevron">Show ▾</span>
+            </button>
+            <div id="debug-body" class="debug-body"></div>
+        </section>
+
+        <footer>
+            Data: Hong Kong Gov Open Data (KMB, Citybus, HKO &amp; Transport Dept) • Zero external dependencies
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Configuration
+         */
+        const ROUTE = '690';
+        const TARGET_STOP_CODE = 'LT531';
+        const REFRESH_SEC = 30;
+        const WALK_STORAGE_KEY = 'bus690_walk_min';
+
+        /**
+         * State & Caches
+         */
+        const stopNameCache = new Map();
+        const state = {
+            kmbDir: null,          // 'outbound' | 'inbound'
+            kmbDirCode: null,      // 'O' | 'I'
+            kmbTargetId: null,     // 16-char hex stop_id
+            kmbTargetName: '',
+            kmbUpstream: [],       // up to 4 stops before LT531
+            ctbDir: null,
+            ctbDirCode: null,
+            ctbTargetId: null,     // 6-digit CTB stop_id
+            ctbTargetName: '',
+            resolved: false
+        };
+
+        const logs = [];
+        let countdown = REFRESH_SEC;
+        let busy = false;
+        let lastSuccessMs = 0;
+        let lastMergedEtas = [];
+
+        let walkMin = (() => {
+            try {
+                const saved = parseInt(localStorage.getItem(WALK_STORAGE_KEY), 10);
+                return Number.isFinite(saved) && saved >= 1 && saved <= 15 ? saved : 5;
+            } catch {
+                return 5;
+            }
+        })();
+
+        /**
+         * Logging Utility
+         */
+        function log(msg, level = 'info') {
+            const ts = new Date().toLocaleTimeString('en-HK', { timeZone: 'Asia/Hong_Kong', hour12: false });
+            logs.unshift({ ts, msg, level });
+            if (logs.length > 80) logs.pop();
+            const body = document.getElementById('debug-body');
+            if (body) {
+                body.innerHTML = logs.map(l =>
+                    `<div class="log-line log-${l.level}">[${l.ts}] ${escapeHtml(l.msg)}</div>`
+                ).join('');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function toggleDebug() {
+            const body = document.getElementById('debug-body');
+            const chev = document.getElementById('debug-chevron');
+            const isOpen = body.classList.toggle('open');
+            chev.textContent = isOpen ? 'Hide ▴' : 'Show ▾';
+        }
+
+        function setStatus(type, label) {
+            const pill = document.getElementById('status-pill');
+            const text = document.getElementById('status-text');
+            pill.className = `status-pill ${type}`;
+            text.textContent = label;
+        }
+
+        function adjustWalk(delta) {
+            walkMin = Math.max(1, Math.min(15, walkMin + delta));
+            try { localStorage.setItem(WALK_STORAGE_KEY, String(walkMin)); } catch {}
+            document.getElementById('walk-val').textContent = `${walkMin} min`;
+            renderSlot(0, lastMergedEtas[0]);
+            renderSlot(1, lastMergedEtas[1], lastMergedEtas[0]);
+        }
+
+        function formatLeaveTime(etaIso) {
+            const leaveMs = new Date(etaIso).getTime() - walkMin * 60000;
+            return new Date(leaveMs).toLocaleTimeString('en-HK', {
+                timeZone: 'Asia/Hong_Kong',
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatHKTime(iso) {
+            return new Date(iso).toLocaleTimeString('en-HK', {
+                timeZone: 'Asia/Hong_Kong',
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        /**
+         * Fetch JSON with timeout & logging
+         */
+        async function fetchJSON(url, timeoutMs = 8000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            log(`GET ${url}`, 'url');
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!res.ok) {
+                    log(`HTTP ${res.status} <- ${url}`, 'err');
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const data = await res.json();
+                log(`HTTP ${res.status} OK <- ${url}`, 'ok');
+                return data;
+            } catch (err) {
+                clearTimeout(timer);
+                log(`ERR ${err.message} <- ${url}`, 'err');
+                throw err;
+            }
+        }
+
+        /**
+         * Resolve KMB stop name by ID (cached)
+         */
+        async function getKmbStopName(stopId) {
+            if (stopNameCache.has(`kmb:${stopId}`)) return stopNameCache.get(`kmb:${stopId}`);
+            try {
+                const json = await fetchJSON(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${stopId}`);
+                const name = json.data?.name_en || stopId;
+                stopNameCache.set(`kmb:${stopId}`, name);
+                return name;
+            } catch {
+                return stopId;
+            }
+        }
+
+        /**
+         * Resolve CTB stop name by ID (cached)
+         */
+        async function getCtbStopName(stopId) {
+            if (stopNameCache.has(`ctb:${stopId}`)) return stopNameCache.get(`ctb:${stopId}`);
+            try {
+                const json = await fetchJSON(`https://rt.data.gov.hk/v2/transport/citybus/stop/${stopId}`);
+                const name = json.data?.name_en || stopId;
+                stopNameCache.set(`ctb:${stopId}`, name);
+                return name;
+            } catch {
+                return stopId;
+            }
+        }
+
+        /**
+         * Resolve Route 690 stop IDs for Kai Tin Shopping Centre (LT531) on both KMB & CTB
+         */
+        async function resolveStops() {
+            log('Resolving Route 690 (Central / Exchange Square) stop LT531...');
+
+            // 1. Resolve KMB Route 690 direction toward Central (Exchange Square)
+            for (const dir of ['outbound', 'inbound']) {
+                try {
+                    const routeInfo = await fetchJSON(`https://data.etabus.gov.hk/v1/transport/kmb/route/${ROUTE}/${dir}/1`);
+                    const dest = (routeInfo.data?.dest_en || '').toUpperCase();
+                    if (dest.includes('CENTRAL') || dest.includes('EXCHANGE')) {
+                        state.kmbDir = dir;
+                        state.kmbDirCode = dir === 'outbound' ? 'O' : 'I';
+                        break;
+                    }
+                } catch {}
+            }
+            if (!state.kmbDir) {
+                state.kmbDir = 'outbound';
+                state.kmbDirCode = 'O';
+            }
+
+            // Fetch KMB route-stop list for 690
+            try {
+                const rs = await fetchJSON(`https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${ROUTE}/${state.kmbDir}/1`);
+                const stops = rs.data || [];
+                const names = await Promise.all(stops.map(async s => ({
+                    stop: s.stop,
+                    seq: parseInt(s.seq, 10),
+                    name: await getKmbStopName(s.stop)
+                })));
+
+                // Match by LT531 code or Kai Tin / Lam Tin Shopping Centre name
+                let idx = names.findIndex(s =>
+                    s.name.toUpperCase().includes(TARGET_STOP_CODE) ||
+                    s.name.toUpperCase().includes('KAI TIN SHOPPING') ||
+                    s.name.toUpperCase().includes('LAM TIN SHOPPING') ||
+                    s.name.toUpperCase().includes('KAI TIN')
+                );
+
+                // Fallback: scan full KMB stop list for LT531
+                if (idx === -1) {
+                    log('KMB direct name match failed, scanning /kmb/stop for LT531...', 'info');
+                    try {
+                        const allStops = await fetchJSON('https://data.etabus.gov.hk/v1/transport/kmb/stop');
+                        const match = (allStops.data || []).find(s =>
+                            (s.name_en || '').toUpperCase().includes(TARGET_STOP_CODE) ||
+                            (s.name_en || '').toUpperCase().includes('KAI TIN SHOPPING')
+                        );
+                        if (match) {
+                            idx = names.findIndex(s => s.stop === match.stop);
+                            if (idx === -1) {
+                                state.kmbTargetId = match.stop;
+                                state.kmbTargetName = match.name_en;
+                            }
+                        }
+                    } catch {}
+                }
+
+                if (idx !== -1) {
+                    state.kmbTargetId = names[idx].stop;
+                    state.kmbTargetName = names[idx].name;
+                    const start = Math.max(0, idx - 4);
+                    state.kmbUpstream = names.slice(start, idx);
+                    log(`KMB Resolved: ${state.kmbTargetName} (${state.kmbTargetId}) with ${state.kmbUpstream.length} upstream stops`, 'ok');
+                }
+            } catch (e) {
+                log(`KMB route-stop resolve failed: ${e.message}`, 'err');
+            }
+
+            // 2. Resolve Citybus (CTB) Route 690
+            for (const dir of ['outbound', 'inbound']) {
+                try {
+                    const rs = await fetchJSON(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${ROUTE}/${dir}`);
+                    const stops = rs.data || [];
+                    if (stops.length === 0) continue;
+                    // Check destination via last stop
+                    const lastName = await getCtbStopName(stops[stops.length - 1].stop);
+                    if (lastName.toUpperCase().includes('CENTRAL') || lastName.toUpperCase().includes('EXCHANGE')) {
+                        state.ctbDir = dir;
+                        state.ctbDirCode = dir === 'outbound' ? 'O' : 'I';
+                        for (const s of stops) {
+                            const name = await getCtbStopName(s.stop);
+                            if (
+                                name.toUpperCase().includes(TARGET_STOP_CODE) ||
+                                name.toUpperCase().includes('KAI TIN SHOPPING') ||
+                                name.toUpperCase().includes('LAM TIN SHOPPING') ||
+                                name.toUpperCase().includes('KAI TIN')
+                            ) {
+                                state.ctbTargetId = s.stop;
+                                state.ctbTargetName = name;
+                                log(`CTB Resolved: ${name} (${s.stop})`, 'ok');
+                                break;
+                            }
+                        }
+                        if (state.ctbTargetId) break;
+                    }
+                } catch (e) {
+                    log(`CTB ${dir} check failed: ${e.message}`, 'err');
+                }
+            }
+
+            // Update header stop label
+            const label = state.kmbTargetName || state.ctbTargetName || 'Kai Tin Shopping Centre (LT531)';
+            document.getElementById('resolved-stop-label').textContent = label;
+            const idParts = [];
+            if (state.kmbTargetId) idParts.push(`KMB:${state.kmbTargetId.slice(0, 6)}…`);
+            if (state.ctbTargetId) idParts.push(`CTB:${state.ctbTargetId}`);
+            document.getElementById('resolved-ids').textContent = idParts.join(' • ');
+
+            state.resolved = true;
+        }
+
+        /**
+         * Parse and merge KMB & CTB ETAs into sorted upcoming list
+         */
+        function mergeEtas(kmbList, ctbList) {
+            const now = Date.now();
+            const items = [];
+
+            for (const e of kmbList) {
+                if (!e.eta) continue;
+                const ms = new Date(e.eta).getTime();
+                if (isNaN(ms) || ms < now - 60000) continue;
+                const min = Math.round((ms - now) / 60000);
+                const rmk = (e.rmk_en || '').trim();
+                const isScheduled = rmk.toLowerCase().includes('scheduled');
+                items.push({
+                    op: 'KMB',
+                    iso: e.eta,
+                    ms,
+                    min: Math.max(0, min),
+                    time: formatHKTime(e.eta),
+                    rmk: rmk || 'Real-time',
+                    isScheduled
+                });
+            }
+
+            for (const e of ctbList) {
+                if (!e.eta) continue;
+                const ms = new Date(e.eta).getTime();
+                if (isNaN(ms) || ms < now - 60000) continue;
+                const min = Math.round((ms - now) / 60000);
+                const rmk = (e.rmk_en || '').trim();
+                const isScheduled = rmk.toLowerCase().includes('scheduled');
+                items.push({
+                    op: 'CTB',
+                    iso: e.eta,
+                    ms,
+                    min: Math.max(0, min),
+                    time: formatHKTime(e.eta),
+                    rmk: rmk || 'Real-time',
+                    isScheduled
+                });
+            }
+
+            items.sort((a, b) => a.ms - b.ms);
+
+            // Deduplicate arrivals within 45s from the same operator
+            const deduped = [];
+            for (const item of items) {
+                const dup = deduped.find(d => d.op === item.op && Math.abs(d.ms - item.ms) < 45000);
+                if (!dup) deduped.push(item);
+            }
+            return deduped;
+        }
+
+        /**
+         * Render an ETA slot (Bus #1 or Bus #2)
+         */
+        function renderSlot(idx, item, prevItem = null) {
+            const minEl = document.getElementById(`eta-${idx}-min`);
+            const timeEl = document.getElementById(`eta-${idx}-time`);
+            const leaveEl = document.getElementById(`eta-${idx}-leave`);
+            const gapEl = document.getElementById(`eta-${idx}-gap`);
+            const metaEl = document.getElementById(`eta-${idx}-meta`);
+
+            if (!item) {
+                minEl.className = 'eta-countdown';
+                minEl.textContent = '--';
+                timeEl.textContent = 'No ETA';
+                if (leaveEl) leaveEl.innerHTML = '';
+                if (gapEl) gapEl.innerHTML = '';
+                metaEl.innerHTML = '';
+                return;
+            }
+
+            if (item.min <= 0) {
+                minEl.className = 'eta-countdown due';
+                minEl.textContent = 'Due';
+            } else {
+                minEl.className = 'eta-countdown';
+                minEl.innerHTML = `${item.min}<span class="eta-unit">min</span>`;
+            }
+
+            timeEl.textContent = item.time;
+
+            if (leaveEl) {
+                if (item.min < walkMin) {
+                    leaveEl.innerHTML = `<span class="leave-badge late">Too Late / Run</span>`;
+                } else if (item.min <= walkMin + 2) {
+                    leaveEl.innerHTML = `<span class="leave-badge now">Leave Now!</span>`;
+                } else {
+                    leaveEl.innerHTML = `<span class="leave-badge ok">Leave at ${formatLeaveTime(item.iso)}</span>`;
+                }
+            }
+
+            if (gapEl) {
+                if (prevItem && typeof prevItem.min === 'number') {
+                    const gap = item.min - prevItem.min;
+                    gapEl.innerHTML = gap >= 0 ? `<span class="gap-pill">+${gap} min after</span>` : '';
+                } else {
+                    gapEl.innerHTML = '';
+                }
+            }
+
+            const opClass = item.op === 'CTB' ? 'op-ctb' : 'op-kmb';
+            const rtClass = item.isScheduled ? 'rt-badge' : 'rt-badge live';
+            metaEl.innerHTML = `<span class="op-badge ${opClass}">${item.op}</span><span class="${rtClass}">${escapeHtml(item.rmk)}</span>`;
+        }
+
+        /**
+         * Fetch Live Hong Kong Observatory Weather (rhrread, flw, warnsum)
+         */
+        async function fetchWeather() {
+            const pill = document.getElementById('wx-pill');
+            const tempEl = document.getElementById('wx-temp');
+            const rainEl = document.getElementById('wx-rain');
+            const warnEl = document.getElementById('wx-warnings');
+            const fcEl = document.getElementById('wx-forecast');
+
+            try {
+                const [rhr, flw, warn] = await Promise.all([
+                    fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=en').catch(() => null),
+                    fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=en').catch(() => null),
+                    fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en').catch(() => null)
+                ]);
+
+                if (rhr) {
+                    const temps = rhr.temperature?.data || [];
+                    const ktTemp = temps.find(t => /kwun tong/i.test(t.place))
+                        || temps.find(t => /hong kong observatory/i.test(t.place))
+                        || temps[0];
+                    if (ktTemp) tempEl.textContent = `${ktTemp.value}°C`;
+
+                    const rains = rhr.rainfall?.data || [];
+                    const ktRain = rains.find(r => /kwun tong/i.test(r.place));
+                    const mm = ktRain ? (ktRain.max ?? ktRain.min ?? 0) : 0;
+                    if (mm > 0) {
+                        rainEl.textContent = `Kwun Tong: Raining (${mm} mm)`;
+                        pill.className = 'ctx-pill warn';
+                        pill.textContent = 'Rain';
+                    } else {
+                        rainEl.textContent = 'Kwun Tong: Dry (0 mm)';
+                        pill.className = 'ctx-pill ok';
+                        pill.textContent = 'Dry';
+                    }
+                }
+
+                const warnItems = warn ? Object.values(warn).filter(w => w && w.name) : [];
+                if (warnItems.length > 0) {
+                    warnEl.style.display = 'block';
+                    warnEl.style.color = 'var(--amber)';
+                    warnEl.textContent = `Warning: ${warnItems.map(w => w.name).join(' • ')}`;
+                    pill.className = 'ctx-pill alert';
+                    pill.textContent = 'Warning';
+                } else {
+                    warnEl.style.display = 'none';
+                }
+
+                if (flw && flw.forecastDesc) {
+                    const desc = String(flw.forecastDesc).trim();
+                    fcEl.textContent = desc.length > 130 ? `${desc.slice(0, 127)}...` : desc;
+                } else if (!rhr) {
+                    fcEl.textContent = 'Weather feed temporarily unavailable.';
+                }
+            } catch (e) {
+                log(`Weather fetch error: ${e.message}`, 'err');
+            }
+        }
+
+        /**
+         * Fetch Transport Department XML with native DOMParser
+         */
+        async function fetchTrafficXML(url) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 8000);
+            log(`GET ${url}`, 'url');
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!res.ok) {
+                    log(`HTTP ${res.status} <- ${url}`, 'err');
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const text = await res.text();
+                log(`HTTP ${res.status} OK (XML) <- ${url}`, 'ok');
+                return new DOMParser().parseFromString(text, 'text/xml');
+            } catch (err) {
+                clearTimeout(timer);
+                log(`ERR ${err.message} <- ${url}`, 'err');
+                throw err;
+            }
+        }
+
+        /**
+         * Eastern Harbour Crossing (Southbound) Traffic Status
+         */
+        async function fetchTraffic() {
+            const pill = document.getElementById('ehc-pill');
+            const mainEl = document.getElementById('ehc-main');
+            const jtEl = document.getElementById('ehc-jt');
+
+            const [newsRes, jtRes] = await Promise.allSettled([
+                fetchTrafficXML('https://resource.data.one.gov.hk/td/en/specialtrafficnews.xml'),
+                fetchTrafficXML('https://resource.data.one.gov.hk/td/journeytime.xml')
+            ]);
+
+            if (newsRes.status === 'fulfilled') {
+                const doc = newsRes.value;
+                const messages = Array.from(doc.getElementsByTagName('message'));
+                const ehcHits = messages.filter(m => {
+                    const txt = (m.textContent || '').toUpperCase();
+                    return txt.includes('EASTERN HARBOUR') || txt.includes('EASTERN TUNNEL') || /\bEHC\b/.test(txt);
+                });
+                if (ehcHits.length > 0) {
+                    const first = ehcHits[0].getElementsByTagName('ChinShort')[0]?.textContent
+                        || ehcHits[0].getElementsByTagName('EngShort')[0]?.textContent
+                        || ehcHits[0].textContent;
+                    pill.className = 'ctx-pill alert';
+                    pill.textContent = `${ehcHits.length} Alert${ehcHits.length > 1 ? 's' : ''}`;
+                    mainEl.textContent = first.trim().slice(0, 180);
+                } else {
+                    pill.className = 'ctx-pill ok';
+                    pill.textContent = 'Clear';
+                    mainEl.textContent = 'No reported incidents at Eastern Harbour Crossing (Southbound).';
+                }
+            } else {
+                pill.className = 'ctx-pill warn';
+                pill.textContent = 'CORS / Unavailable';
+                mainEl.textContent = 'Direct XML feed blocked by browser CORS or unavailable. Use the live HK eMobility link below.';
+            }
+
+            if (jtRes.status === 'fulfilled') {
+                const doc = jtRes.value;
+                const indicators = Array.from(doc.getElementsByTagName('jtis_journey_time'));
+                const ehcJt = indicators.find(el => {
+                    const dest = (el.getElementsByTagName('DESTINATION_ID')[0]?.textContent || '').toUpperCase();
+                    const loc = (el.getElementsByTagName('LOCATION_ID')[0]?.textContent || '').toUpperCase();
+                    return dest.includes('EH') || loc.includes('EH');
+                });
+                if (ehcJt) {
+                    const mins = ehcJt.getElementsByTagName('JOURNEY_DATA')[0]?.textContent;
+                    if (mins) {
+                        jtEl.style.display = 'block';
+                        jtEl.textContent = `Est. cross-harbour journey time: ~${mins} min`;
+                    }
+                }
+            } else {
+                jtEl.style.display = 'none';
+            }
+        }
+
+        /**
+         * Main Refresh Loop
+         */
+        async function refreshAll(manual = false) {
+            if (busy) return;
+            busy = true;
+            countdown = REFRESH_SEC;
+
+            const btn = document.getElementById('refresh-btn');
+            const icon = document.getElementById('refresh-icon');
+            btn.disabled = true;
+            icon.classList.add('spin');
+            if (manual || !state.resolved) setStatus('loading', 'Updating');
+
+            try {
+                if (!state.resolved) await resolveStops();
+
+                // Fetch target stop ETAs from both operators
+                const [kmbTargetRes, ctbTargetRes] = await Promise.allSettled([
+                    state.kmbTargetId
+                        ? fetchJSON(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${state.kmbTargetId}/${ROUTE}/1`)
+                        : Promise.resolve({ data: [] }),
+                    state.ctbTargetId
+                        ? fetchJSON(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${state.ctbTargetId}/${ROUTE}`)
+                        : Promise.resolve({ data: [] })
+                ]);
+
+                const kmbEtas = kmbTargetRes.status === 'fulfilled'
+                    ? (kmbTargetRes.value.data || []).filter(e => !state.kmbDirCode || e.dir === state.kmbDirCode)
+                    : [];
+                const ctbEtas = ctbTargetRes.status === 'fulfilled'
+                    ? (ctbTargetRes.value.data || []).filter(e => !state.ctbDirCode || e.dir === state.ctbDirCode)
+                    : [];
+
+                const merged = mergeEtas(kmbEtas, ctbEtas);
+                lastMergedEtas = merged;
+
+                renderSlot(0, merged[0]);
+                renderSlot(1, merged[1], merged[0]);
+
+                // Dynamic browser tab title
+                if (merged[0]) {
+                    document.title = merged[0].min <= 0 ? '690: Due | LT531' : `690: ${merged[0].min} min | LT531`;
+                } else {
+                    document.title = '690: -- | LT531';
+                }
+
+                // 3rd arrival
+                const thirdEl = document.getElementById('third-arrival');
+                if (merged[2]) {
+                    thirdEl.style.display = 'flex';
+                    document.getElementById('eta-2-time').textContent = merged[2].time;
+                    document.getElementById('eta-2-min').textContent = merged[2].min <= 0 ? 'Due' : `${merged[2].min} min`;
+                    const opClass = merged[2].op === 'CTB' ? 'op-ctb' : 'op-kmb';
+                    const rtClass = merged[2].isScheduled ? 'rt-badge' : 'rt-badge live';
+                    document.getElementById('eta-2-meta').innerHTML =
+                        `<span class="op-badge ${opClass}">${merged[2].op}</span><span class="${rtClass}">${escapeHtml(merged[2].rmk)}</span>`;
+                } else {
+                    thirdEl.style.display = 'none';
+                }
+
+                // Fetch upstream stops ETA (KMB sequence before LT531)
+                const upstreamRows = [];
+                if (state.kmbUpstream.length > 0) {
+                    const upResults = await Promise.allSettled(
+                        state.kmbUpstream.map(s =>
+                            fetchJSON(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${s.stop}/${ROUTE}/1`)
+                        )
+                    );
+                    state.kmbUpstream.forEach((s, i) => {
+                        const raw = upResults[i].status === 'fulfilled'
+                            ? (upResults[i].value.data || []).filter(e => !state.kmbDirCode || e.dir === state.kmbDirCode)
+                            : [];
+                        const parsed = mergeEtas(raw, []);
+                        const next = parsed[0] || null;
+                        const stopsAway = state.kmbUpstream.length - i;
+                        upstreamRows.push({
+                            label: `-${stopsAway} stop${stopsAway > 1 ? 's' : ''}`,
+                            name: s.name,
+                            eta: next,
+                            isTarget: false,
+                            isBusHere: false
+                        });
+                    });
+                }
+
+                // Find closest approaching bus among upstream stops (lowest ETA <= 10 min)
+                let busIdx = -1;
+                let bestMin = Infinity;
+                for (let i = upstreamRows.length - 1; i >= 0; i--) {
+                    const eta = upstreamRows[i].eta;
+                    if (eta && eta.min >= 0 && eta.min <= 10 && eta.min < bestMin) {
+                        bestMin = eta.min;
+                        busIdx = i;
+                    }
+                }
+                if (busIdx !== -1) upstreamRows[busIdx].isBusHere = true;
+
+                // Update position banner
+                const posDot = document.getElementById('pos-dot');
+                const posText = document.getElementById('pos-text');
+                if (busIdx !== -1) {
+                    posDot.className = 'pos-dot active';
+                    const bStop = upstreamRows[busIdx];
+                    const etaLabel = bStop.eta.min <= 0 ? 'Due now' : `${bStop.eta.min} min away`;
+                    posText.innerHTML = `Approaching 690 estimated near <strong>${escapeHtml(bStop.name)}</strong> (${bStop.label}, ${etaLabel})`;
+                } else if (merged[0]) {
+                    posDot.className = 'pos-dot active';
+                    posText.innerHTML = `Next 690 is <strong>${merged[0].min <= 0 ? 'Due at' : `${merged[0].min} min from`}</strong> Kai Tin Shopping Centre (${merged[0].time})`;
+                } else {
+                    posDot.className = 'pos-dot';
+                    posText.textContent = 'No approaching 690 detected on upstream stops right now.';
+                }
+
+                // Combine upstream + target LT531
+                const allRows = [
+                    ...upstreamRows,
+                    {
+                        label: 'LT531',
+                        name: state.kmbTargetName || state.ctbTargetName || 'Kai Tin Shopping Centre',
+                        eta: merged[0] || null,
+                        isTarget: true,
+                        isBusHere: false
+                    }
+                ];
+
+                // Render lightweight CSS/SVG linear route bar
+                document.getElementById('linear-route').innerHTML = `
+                    <div class="linear-track">
+                        <div class="linear-line"></div>
+                        ${allRows.map(row => {
+                            const nodeCls = ['linear-node', row.isTarget ? 'target' : '', row.isBusHere ? 'bus-here' : ''].filter(Boolean).join(' ');
+                            const etaShort = row.eta ? (row.eta.min <= 0 ? 'Due' : `${row.eta.min}m`) : '--';
+                            const shortName = row.name.split(',')[0].slice(0, 18);
+                            return `
+                                <div class="${nodeCls}">
+                                    ${row.isBusHere ? '<span class="bus-pin">690</span>' : ''}
+                                    <div class="node-dot"></div>
+                                    <div class="node-name">${escapeHtml(shortName)}</div>
+                                    <div class="node-eta">${etaShort}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                // Render upstream stop list
+                document.getElementById('timeline').innerHTML = allRows.map(row => {
+                    const cls = row.isTarget ? 'stop-row target' : row.isBusHere ? 'stop-row bus-here' : 'stop-row';
+                    const etaStr = row.eta
+                        ? (row.eta.min <= 0 ? 'Due' : `${row.eta.min} min (${row.eta.time})`)
+                        : '--';
+                    return `
+                        <div class="${cls}">
+                            <div class="stop-info">
+                                <span class="stop-tag">${row.label}</span>
+                                <span class="stop-name">${escapeHtml(row.name)}</span>
+                            </div>
+                            <div class="stop-eta">${etaStr}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                lastSuccessMs = Date.now();
+                setStatus('live', 'Live');
+
+                // Non-blocking context fetches
+                fetchWeather();
+                fetchTraffic();
+            } catch (e) {
+                log(`Refresh error: ${e.message}`, 'err');
+                setStatus('error', 'Error');
+            } finally {
+                busy = false;
+                btn.disabled = false;
+                icon.classList.remove('spin');
+            }
+        }
+
+        /**
+         * Live HKT Clock & Auto-Refresh Timer
+         */
+        function tickClock() {
+            const now = new Date();
+            document.getElementById('hkt-clock').textContent = now.toLocaleTimeString('en-HK', {
+                timeZone: 'Asia/Hong_Kong',
+                hour12: false
+            });
+        }
+
+        function startTimers() {
+            tickClock();
+            setInterval(() => {
+                tickClock();
+                if (!busy) {
+                    countdown--;
+                    if (countdown <= 0) refreshAll(false);
+                }
+                if (lastSuccessMs > 0 && Date.now() - lastSuccessMs > 90000) {
+                    setStatus('stale', 'Stale');
+                }
+                document.getElementById('countdown').textContent = Math.max(0, countdown);
+            }, 1000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('walk-val').textContent = `${walkMin} min`;
+            startTimers();
+            refreshAll(false);
+        });
+    </script>
+</body>
+</html>
